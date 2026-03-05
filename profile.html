@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | ShoeVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>* { font-family: 'Inter', sans-serif; }</style>
+    <script src="js/api.js"></script>
+    <script src="js/nav.js"></script>
+</head>
+<body class="bg-gray-50">
+
+    <!-- NAVBAR -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">SV</span>
+                    </div>
+                    <a href="index.html" class="text-2xl font-bold text-gray-900">ShoeVerse</a>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-700 hover:text-gray-900 font-medium">Home</a>
+                    <a href="shop.html" class="text-gray-700 hover:text-gray-900 font-medium">Shop</a>
+                    <a href="dashboard.html" class="text-gray-700 hover:text-gray-900 font-medium">Dashboard</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="cart.html" class="relative">
+                        <i class="fas fa-shopping-cart text-gray-700 text-xl"></i>
+                        <span class="cart-count-badge absolute -top-2 -right-2 bg-gray-900 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </a>
+                    <div id="nav-user-area"></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PROFILE HEADER -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-700 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center gap-6">
+                <div id="profile-avatar" class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-blue-900 font-bold text-3xl shadow-xl">
+                    ?
+                </div>
+                <div>
+                    <h1 id="profile-name" class="text-3xl font-bold">Your Profile</h1>
+                    <p id="profile-email" class="text-blue-200 mt-1">Loading...</p>
+                    <p id="profile-member" class="text-blue-300 text-sm mt-1">
+                        <i class="fas fa-calendar-alt mr-1"></i> Member since ...
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE CONTENT -->
+    <div class="container mx-auto px-4 py-10">
+        <div class="max-w-2xl mx-auto space-y-6">
+
+            <!-- Personal Info -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="flex items-center justify-between p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-bold text-gray-900">
+                        <i class="fas fa-user text-blue-500 mr-2"></i>Personal Information
+                    </h2>
+                    <button id="edit-btn" onclick="toggleEdit()" class="text-sm font-medium text-blue-600 hover:text-blue-800 flex items-center gap-1">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                </div>
+                <div class="p-6">
+                    <form id="profile-form">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-600 mb-2">Full Name</label>
+                                <input id="p-name" type="text" disabled
+                                    class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-900 bg-gray-50 disabled:cursor-not-allowed focus:outline-none focus:border-blue-500 transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-600 mb-2">Email Address</label>
+                                <input id="p-email" type="email" disabled
+                                    class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-500 bg-gray-50 cursor-not-allowed focus:outline-none" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold text-gray-600 mb-2">Phone Number</label>
+                            <input id="p-phone" type="tel" placeholder="(555) 000-0000" disabled
+                                class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-900 bg-gray-50 disabled:cursor-not-allowed focus:outline-none focus:border-blue-500 transition-colors">
+                        </div>
+
+                        <!-- Save Button (hidden by default) -->
+                        <div id="save-actions" class="hidden flex gap-3 mt-4">
+                            <button type="submit"
+                                class="flex-1 bg-gray-900 text-white py-3 rounded-xl font-semibold hover:bg-gray-800 transition-colors flex items-center justify-center gap-2">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <button type="button" onclick="cancelEdit()"
+                                class="flex-1 border-2 border-gray-200 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-colors">
+                                Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Shipping Address -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-bold text-gray-900">
+                        <i class="fas fa-map-marker-alt text-red-500 mr-2"></i>Default Shipping Address
+                    </h2>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-2">Street Address</label>
+                            <input id="p-street" type="text" placeholder="123 Main St" disabled
+                                class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-900 bg-gray-50 disabled:cursor-not-allowed focus:outline-none focus:border-blue-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-2">City</label>
+                            <input id="p-city" type="text" placeholder="New York" disabled
+                                class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-900 bg-gray-50 disabled:cursor-not-allowed focus:outline-none focus:border-blue-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-2">State</label>
+                            <input id="p-state" type="text" placeholder="NY" disabled
+                                class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-900 bg-gray-50 disabled:cursor-not-allowed focus:outline-none focus:border-blue-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-600 mb-2">ZIP Code</label>
+                            <input id="p-zip" type="text" placeholder="10001" disabled
+                                class="w-full border-2 border-gray-100 rounded-xl px-4 py-3 text-gray-900 bg-gray-50 disabled:cursor-not-allowed focus:outline-none focus:border-blue-500 transition-colors">
+                        </div>
+                    </div>
+                    <div id="addr-save-actions" class="hidden flex gap-3 mt-2">
+                        <button onclick="saveAddress()"
+                            class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                            <i class="fas fa-save"></i> Save Address
+                        </button>
+                        <button onclick="cancelEdit()"
+                            class="flex-1 border-2 border-gray-200 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Actions -->
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-100">
+                    <h2 class="text-lg font-bold text-gray-900">
+                        <i class="fas fa-cog text-gray-500 mr-2"></i>Account Actions
+                    </h2>
+                </div>
+                <div class="p-6 space-y-3">
+                    <a href="dashboard.html" class="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-history text-blue-600"></i>
+                            </div>
+                            <span class="font-medium text-gray-800">View Order History</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400 group-hover:text-gray-600"></i>
+                    </a>
+                    <a href="shop.html" class="flex items-center justify-between p-4 rounded-xl hover:bg-gray-50 transition-colors group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-shopping-bag text-green-600"></i>
+                            </div>
+                            <span class="font-medium text-gray-800">Continue Shopping</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400 group-hover:text-gray-600"></i>
+                    </a>
+                    <button onclick="logout()" class="w-full flex items-center p-4 rounded-xl hover:bg-red-50 transition-colors group text-left">
+                        <div class="flex items-center gap-3 flex-1">
+                            <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-sign-out-alt text-red-600"></i>
+                            </div>
+                            <span class="font-medium text-red-600">Sign Out</span>
+                        </div>
+                        <i class="fas fa-chevron-right text-red-300 group-hover:text-red-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let editMode = false;
+        let originalData = {};
+
+        const editableFields = ['p-name', 'p-phone', 'p-street', 'p-city', 'p-state', 'p-zip'];
+
+        function toggleEdit() {
+            editMode = !editMode;
+            editableFields.filter(f => f !== 'p-email').forEach(id => {
+                const el = document.getElementById(id);
+                el.disabled = !editMode;
+                el.classList.toggle('bg-white', editMode);
+                el.classList.toggle('border-gray-200', editMode);
+                el.classList.toggle('bg-gray-50', !editMode);
+                el.classList.toggle('border-gray-100', !editMode);
+            });
+            document.getElementById('save-actions').classList.toggle('hidden', !editMode);
+            document.getElementById('addr-save-actions').classList.toggle('hidden', !editMode);
+            document.getElementById('edit-btn').innerHTML = editMode
+                ? '<i class="fas fa-times"></i> Cancel'
+                : '<i class="fas fa-edit"></i> Edit';
+            if (!editMode) cancelEdit();
+        }
+
+        function cancelEdit() {
+            editMode = false;
+            editableFields.forEach(id => {
+                const el = document.getElementById(id);
+                el.disabled = true;
+                el.classList.remove('bg-white', 'border-gray-200');
+                el.classList.add('bg-gray-50', 'border-gray-100');
+            });
+            document.getElementById('save-actions').classList.add('hidden');
+            document.getElementById('addr-save-actions').classList.add('hidden');
+            document.getElementById('edit-btn').innerHTML = '<i class="fas fa-edit"></i> Edit';
+            populateForm(originalData);
+        }
+
+        function populateForm(user) {
+            document.getElementById('p-name').value = user.name || '';
+            document.getElementById('p-email').value = user.email || '';
+            document.getElementById('p-phone').value = user.phone || '';
+            if (user.address) {
+                document.getElementById('p-street').value = user.address.street || '';
+                document.getElementById('p-city').value = user.address.city || '';
+                document.getElementById('p-state').value = user.address.state || '';
+                document.getElementById('p-zip').value = user.address.zip || '';
+            }
+        }
+
+        async function saveAddress() {
+            const address = {
+                street: document.getElementById('p-street').value,
+                city: document.getElementById('p-city').value,
+                state: document.getElementById('p-state').value,
+                zip: document.getElementById('p-zip').value
+            };
+            const data = await apiPut('/auth/profile', {
+                name: document.getElementById('p-name').value,
+                phone: document.getElementById('p-phone').value,
+                address
+            });
+            if (data.success) {
+                setUser(data.user);
+                originalData = data.user;
+                showToast('Profile saved successfully!');
+                cancelEdit();
+            } else {
+                showToast(data.message || 'Failed to save', 'error');
+            }
+        }
+
+        document.getElementById('profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await saveAddress();
+        });
+
+        async function loadProfile() {
+            if (!requireAuth()) return;
+            const user = getUser();
+            if (user) {
+                document.getElementById('profile-name').textContent = user.name;
+                document.getElementById('profile-email').textContent = user.email;
+                document.getElementById('profile-avatar').textContent = user.name.charAt(0).toUpperCase();
+                originalData = user;
+                populateForm(user);
+            }
+            try {
+                const data = await apiGet('/auth/me');
+                if (data.success) {
+                    const u = data.user;
+                    setUser(u);
+                    originalData = u;
+                    populateForm(u);
+                    document.getElementById('profile-name').textContent = u.name;
+                    document.getElementById('profile-email').textContent = u.email;
+                    document.getElementById('profile-avatar').textContent = u.name.charAt(0).toUpperCase();
+                    if (u.createdAt) {
+                        document.getElementById('profile-member').innerHTML =
+                            `<i class="fas fa-calendar-alt mr-1"></i> Member since ${new Date(u.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}`;
+                    }
+                }
+            } catch(e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>

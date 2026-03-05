@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reebok Collection | ShoeVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>* { font-family: 'Inter', sans-serif; } .product-card:hover .product-img { transform: scale(1.05); } .product-img { transition: transform 0.3s ease; }</style>
+    <script src="js/api.js"></script>
+    <script src="js/nav.js"></script>
+</head>
+<body class="bg-gray-50">
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center"><span class="text-white font-bold text-xl">SV</span></div>
+                <a href="index.html" class="text-2xl font-bold text-gray-900">ShoeVerse</a>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-gray-700 hover:text-gray-900 font-medium">Home</a>
+                <a href="shop.html" class="text-gray-700 hover:text-gray-900 font-medium">Shop</a>
+                <div class="relative group">
+                    <button class="text-gray-700 font-medium flex items-center">Brands <i class="fas fa-chevron-down ml-1 text-xs"></i></button>
+                    <div class="absolute hidden group-hover:block bg-white shadow-lg rounded-lg mt-2 w-48 py-2 z-10">
+                        <a href="brand-nike.html" class="block px-4 py-2 hover:bg-gray-100">Nike</a>
+                        <a href="brand-adidas.html" class="block px-4 py-2 hover:bg-gray-100">Adidas</a>
+                        <a href="brand-puma.html" class="block px-4 py-2 hover:bg-gray-100">Puma</a>
+                        <a href="brand-reebok.html" class="block px-4 py-2 bg-gray-100 font-semibold">Reebok</a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="cart.html" class="relative"><i class="fas fa-shopping-cart text-gray-700 text-xl"></i><span class="cart-count-badge absolute -top-2 -right-2 bg-gray-900 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span></a>
+                <div id="nav-user-area"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-blue-700 text-white py-14">
+        <div class="container mx-auto px-4 flex items-center gap-8">
+            <div class="w-24 h-24 bg-white rounded-2xl flex items-center justify-center text-blue-700 font-black text-lg shadow-2xl">REEBOK</div>
+            <div>
+                <h1 class="text-4xl font-black">Reebok Collection</h1>
+                <p class="text-blue-200 mt-1 text-lg">Be More Human — Classic and performance footwear</p>
+                <div id="product-count-badge" class="mt-3 bg-white/20 inline-block px-4 py-1 rounded-full text-sm">Loading products...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-10">
+        <div id="products-loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden animate-pulse"><div class="h-56 bg-gray-200"></div><div class="p-5"><div class="h-4 bg-gray-200 rounded mb-2"></div><div class="h-10 bg-gray-200 rounded mt-4"></div></div></div>
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden animate-pulse"><div class="h-56 bg-gray-200"></div><div class="p-5"><div class="h-4 bg-gray-200 rounded mb-2"></div><div class="h-10 bg-gray-200 rounded mt-4"></div></div></div>
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden animate-pulse"><div class="h-56 bg-gray-200"></div><div class="p-5"><div class="h-4 bg-gray-200 rounded mb-2"></div><div class="h-10 bg-gray-200 rounded mt-4"></div></div></div>
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden animate-pulse"><div class="h-56 bg-gray-200"></div><div class="p-5"><div class="h-4 bg-gray-200 rounded mb-2"></div><div class="h-10 bg-gray-200 rounded mt-4"></div></div></div>
+        </div>
+        <div id="products-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </div>
+
+    <footer class="bg-gray-900 text-white py-6"><div class="container mx-auto px-4 text-center text-gray-400 text-sm"><p>&copy; 2024 ShoeVerse. All rights reserved.</p></div></footer>
+
+    <script>
+        async function loadProducts() {
+            try {
+                const data = await apiGet('/products?brand=Reebok');
+                const products = data.products || [];
+                document.getElementById('product-count-badge').textContent = `${products.length} Products`;
+                document.getElementById('products-loading').classList.add('hidden');
+                const grid = document.getElementById('products-grid');
+                grid.classList.remove('hidden');
+                grid.innerHTML = products.map(p => `
+                    <div class="product-card bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition duration-300">
+                        <a href="product.html?id=${p._id}" class="block overflow-hidden h-56">
+                            <img src="${p.image}" alt="${p.name}" class="product-img w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1507464098880-e367bc5d2c08?w=400&q=80'">
+                        </a>
+                        <div class="p-5">
+                            <div class="flex justify-between items-start mb-1">
+                                <div><h3 class="font-bold text-gray-900 text-sm">${p.name}</h3><p class="text-gray-500 text-xs">${p.gender} · ${p.category}</p></div>
+                                <span class="font-bold text-gray-900">$${p.price}</span>
+                            </div>
+                            <div class="flex items-center my-2">${renderStars(p.rating)}<span class="text-gray-400 text-xs ml-1">(${p.numReviews})</span></div>
+                            <a href="product.html?id=${p._id}" class="block w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700 transition text-center text-sm">View Details</a>
+                        </div>
+                    </div>`).join('');
+            } catch(e) {
+                document.getElementById('products-loading').innerHTML = '<p class="col-span-4 text-center text-gray-500 py-12">Could not load products.</p>';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', loadProducts);
+    </script>
+</body>
+</html>

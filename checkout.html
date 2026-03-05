@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShoeVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>* { font-family: 'Inter', sans-serif; }</style>
+    <script src="js/api.js"></script>
+    <script src="js/nav.js"></script>
+</head>
+<body class="bg-gray-50">
+
+    <!-- NAVBAR -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center">
+                    <span class="text-white font-bold text-xl">SV</span>
+                </div>
+                <a href="index.html" class="text-2xl font-bold text-gray-900">ShoeVerse</a>
+            </div>
+            <div class="flex items-center gap-2 text-gray-500 text-sm">
+                <i class="fas fa-lock text-green-500"></i> Secure Checkout
+            </div>
+        </div>
+    </nav>
+
+    <!-- Progress Steps -->
+    <div class="bg-white border-b border-gray-100">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-center gap-2 text-sm">
+                <div class="flex items-center gap-2 text-gray-400">
+                    <div class="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold"><i class="fas fa-check"></i></div>
+                    Cart
+                </div>
+                <div class="w-12 h-0.5 bg-gray-900"></div>
+                <div class="flex items-center gap-2 text-gray-900 font-semibold">
+                    <div class="w-7 h-7 rounded-full bg-gray-900 text-white flex items-center justify-center text-xs font-bold">2</div>
+                    Shipping & Payment
+                </div>
+                <div class="w-12 h-0.5 bg-gray-200"></div>
+                <div class="flex items-center gap-2 text-gray-400">
+                    <div class="w-7 h-7 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold">3</div>
+                    Confirmation
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-10">
+        <!-- Empty Cart Warning -->
+        <div id="empty-warning" class="hidden text-center py-20">
+            <i class="fas fa-shopping-cart text-5xl text-gray-200 mb-4"></i>
+            <p class="text-gray-500 text-lg mb-4">Your cart is empty</p>
+            <a href="shop.html" class="bg-gray-900 text-white px-8 py-3 rounded-xl font-bold hover:bg-gray-800">Continue Shopping</a>
+        </div>
+
+        <div id="checkout-content" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Shipping Form -->
+            <div class="lg:col-span-2 space-y-6">
+
+                <!-- Contact Info -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-5">
+                        <i class="fas fa-user text-blue-500 mr-2"></i>Contact Information
+                    </h2>
+                    <!-- Login prompt for guests -->
+                    <div id="login-prompt" class="hidden mb-4 p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-center gap-3">
+                        <i class="fas fa-info-circle text-blue-500"></i>
+                        <span class="text-blue-700 text-sm">
+                            <a href="login.html?redirect=checkout.html" class="font-semibold underline">Login</a> or
+                            <a href="register.html" class="font-semibold underline">Register</a> to save your order history.
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name *</label>
+                            <input id="ship-name" type="text" required placeholder="John Doe"
+                                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
+                            <input id="ship-email" type="email" required placeholder="you@example.com"
+                                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shipping Address -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-5">
+                        <i class="fas fa-map-marker-alt text-red-500 mr-2"></i>Shipping Address
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Street Address *</label>
+                            <input id="ship-street" type="text" required placeholder="123 Main Street, Apt 4"
+                                class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors">
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">City *</label>
+                                <input id="ship-city" type="text" required placeholder="New York"
+                                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">State *</label>
+                                <input id="ship-state" type="text" required placeholder="NY"
+                                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">ZIP Code *</label>
+                                <input id="ship-zip" type="text" required placeholder="10001"
+                                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-gray-900 transition-colors">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h2 class="text-lg font-bold text-gray-900 mb-5">
+                        <i class="fas fa-credit-card text-purple-500 mr-2"></i>Payment Method
+                    </h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-4 p-4 border-2 border-gray-900 rounded-xl cursor-pointer bg-gray-50">
+                            <input type="radio" name="payment" value="Card" checked class="w-4 h-4">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-credit-card text-blue-500 text-lg"></i>
+                                <span class="font-medium">Credit / Debit Card</span>
+                                <span class="text-gray-400 text-xs ml-2">Visa, Mastercard, Amex</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-4 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-400">
+                            <input type="radio" name="payment" value="PayPal" class="w-4 h-4">
+                            <div class="flex items-center gap-3">
+                                <i class="fab fa-paypal text-blue-700 text-lg"></i>
+                                <span class="font-medium">PayPal</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-4 p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-400">
+                            <input type="radio" name="payment" value="COD" class="w-4 h-4">
+                            <div class="flex items-center gap-3">
+                                <i class="fas fa-money-bill-wave text-green-500 text-lg"></i>
+                                <span class="font-medium">Cash on Delivery</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div>
+                <div class="bg-white rounded-2xl shadow-lg p-6 sticky top-24">
+                    <h2 class="text-xl font-bold text-gray-900 mb-5">Your Order</h2>
+                    <div id="order-items" class="space-y-3 mb-5 max-h-64 overflow-y-auto"></div>
+                    <div class="border-t border-gray-100 pt-4 space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-gray-600">Subtotal</span><span id="order-subtotal" class="font-medium">$0.00</span></div>
+                        <div class="flex justify-between"><span class="text-gray-600">Shipping</span><span id="order-shipping" class="font-medium text-green-600">Free</span></div>
+                        <div class="flex justify-between"><span class="text-gray-600">Tax (8%)</span><span id="order-tax" class="font-medium">$0.00</span></div>
+                        <div class="border-t border-gray-200 pt-3 flex justify-between font-bold text-lg">
+                            <span>Total</span><span id="order-total">$0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div id="checkout-error" class="hidden mt-4 p-3 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2">
+                        <i class="fas fa-exclamation-circle text-red-500 text-sm"></i>
+                        <span id="checkout-error-msg" class="text-red-700 text-sm"></span>
+                    </div>
+
+                    <button id="place-order-btn" onclick="placeOrder()"
+                        class="w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition-colors mt-5 flex items-center justify-center gap-2">
+                        <i class="fas fa-shield-alt"></i>
+                        <span id="order-btn-text">Place Order</span>
+                        <i id="order-spinner" class="fas fa-spinner fa-spin hidden"></i>
+                    </button>
+
+                    <p class="text-center text-xs text-gray-400 mt-3">
+                        <i class="fas fa-lock mr-1"></i>Your payment info is secure & encrypted
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl shadow-2xl p-10 max-w-md w-full text-center">
+            <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-check text-green-500 text-4xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Order Placed!</h2>
+            <p class="text-gray-500 mb-2">Your order has been confirmed.</p>
+            <p id="order-id-display" class="text-gray-700 font-mono bg-gray-100 px-4 py-2 rounded-lg mb-6 text-sm"></p>
+            <a href="dashboard.html" class="block w-full bg-gray-900 text-white py-4 rounded-xl font-bold hover:bg-gray-800 transition-colors mb-3">
+                View My Orders
+            </a>
+            <a href="shop.html" class="block w-full border-2 border-gray-200 text-gray-700 py-4 rounded-xl font-medium hover:bg-gray-50 transition-colors">
+                Continue Shopping
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function initCheckout() {
+            const cart = getCart();
+            if (cart.length === 0) {
+                document.getElementById('empty-warning').classList.remove('hidden');
+                document.getElementById('checkout-content').classList.add('hidden');
+                return;
+            }
+
+            const user = getUser();
+            if (!isLoggedIn()) {
+                document.getElementById('login-prompt').classList.remove('hidden');
+            } else if (user) {
+                document.getElementById('ship-name').value = user.name || '';
+                document.getElementById('ship-email').value = user.email || '';
+                if (user.address) {
+                    document.getElementById('ship-street').value = user.address.street || '';
+                    document.getElementById('ship-city').value = user.address.city || '';
+                    document.getElementById('ship-state').value = user.address.state || '';
+                    document.getElementById('ship-zip').value = user.address.zip || '';
+                }
+            }
+
+            const subtotal = getCartTotal();
+            const tax = subtotal * 0.08;
+            const shipping = subtotal >= 75 ? 0 : 9.99;
+            const total = subtotal + tax + shipping;
+
+            document.getElementById('order-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('order-tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('order-shipping').textContent = shipping === 0 ? 'Free' : `$${shipping.toFixed(2)}`;
+            document.getElementById('order-total').textContent = `$${total.toFixed(2)}`;
+
+            document.getElementById('order-items').innerHTML = cart.map(i => `
+                <div class="flex items-center gap-3">
+                    <img src="${i.image}" alt="${i.name}" class="w-14 h-14 object-cover rounded-lg border border-gray-100"
+                        onerror="this.src='https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&q=80'">
+                    <div class="flex-1 min-w-0">
+                        <p class="font-semibold text-gray-900 text-sm truncate">${i.name}</p>
+                        <p class="text-gray-500 text-xs">Size ${i.size} · Qty ${i.quantity}</p>
+                    </div>
+                    <span class="font-bold text-gray-900 text-sm">$${(i.price * i.quantity).toFixed(2)}</span>
+                </div>`).join('');
+        }
+
+        async function placeOrder() {
+            // Validate guest: must still have cart items
+            const cart = getCart();
+            if (cart.length === 0) return;
+
+            const name = document.getElementById('ship-name').value.trim();
+            const email = document.getElementById('ship-email').value.trim();
+            const street = document.getElementById('ship-street').value.trim();
+            const city = document.getElementById('ship-city').value.trim();
+            const state = document.getElementById('ship-state').value.trim();
+            const zip = document.getElementById('ship-zip').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            if (!name || !email || !street || !city || !state || !zip) {
+                const errEl = document.getElementById('checkout-error');
+                document.getElementById('checkout-error-msg').textContent = 'Please fill in all required fields.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (!isLoggedIn()) {
+                const errEl = document.getElementById('checkout-error');
+                document.getElementById('checkout-error-msg').textContent = 'Please login or register to place an order.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            const btn = document.getElementById('place-order-btn');
+            const spinner = document.getElementById('order-spinner');
+            btn.disabled = true;
+            document.getElementById('order-btn-text').textContent = 'Placing Order...';
+            spinner.classList.remove('hidden');
+            document.getElementById('checkout-error').classList.add('hidden');
+
+            const subtotal = getCartTotal();
+            const tax = subtotal * 0.08;
+            const shipping = subtotal >= 75 ? 0 : 9.99;
+            const total = subtotal + tax + shipping;
+
+            const orderData = {
+                items: cart.map(i => ({
+                    product: i.productId,
+                    name: i.name,
+                    image: i.image,
+                    price: i.price,
+                    quantity: i.quantity,
+                    size: i.size
+                })),
+                shippingAddress: { name, street, city, state, zip },
+                paymentMethod,
+                subtotal,
+                shipping,
+                total
+            };
+
+            try {
+                const data = await apiPost('/orders', orderData, true);
+                if (data.success) {
+                    clearCart();
+                    document.getElementById('order-id-display').textContent = `Order ID: ${data.order._id.slice(-12).toUpperCase()}`;
+                    document.getElementById('success-modal').classList.remove('hidden');
+                } else {
+                    document.getElementById('checkout-error-msg').textContent = data.message || 'Failed to place order.';
+                    document.getElementById('checkout-error').classList.remove('hidden');
+                }
+            } catch (err) {
+                document.getElementById('checkout-error-msg').textContent = 'Server error. Please check backend is running.';
+                document.getElementById('checkout-error').classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                document.getElementById('order-btn-text').textContent = 'Place Order';
+                spinner.classList.add('hidden');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initCheckout);
+    </script>
+</body>
+</html>
