@@ -18,6 +18,7 @@ app.use(express.static(path.join(__dirname)));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)

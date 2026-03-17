@@ -1,6 +1,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Product = require('./models/Product');
+const User = require('./models/User');
 
 const products = [
   // === NIKE ===
@@ -334,6 +335,16 @@ const seedDB = async () => {
     await Product.insertMany(products);
     console.log(`✅ Seeded ${products.length} products`);
 
+    // Always recreate admin user to ensure correct password hash
+    await User.deleteOne({ email: 'admin@shoeverse.com' });
+    await User.create({
+      name: 'Admin',
+      email: 'admin@shoeverse.com',
+      password: 'admin123',
+      role: 'admin'
+    });
+    console.log('✅ Admin user created → admin@shoeverse.com / admin123');
+
     mongoose.disconnect();
     console.log('🔌 Disconnected from MongoDB');
     process.exit(0);
@@ -344,3 +355,4 @@ const seedDB = async () => {
 };
 
 seedDB();
+

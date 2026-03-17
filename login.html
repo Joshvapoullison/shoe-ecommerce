@@ -117,7 +117,14 @@
 
     <script>
         // Redirect if already logged in
-        if (isLoggedIn()) window.location.href = 'dashboard.html';
+        if (isLoggedIn()) {
+            const _existingUser = getUser();
+            if (_existingUser && _existingUser.role === 'admin') {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'index.html';
+            }
+        }
 
         function togglePass() {
             const input = document.getElementById('password');
@@ -152,8 +159,12 @@
                     setUser(data.user);
                     showToast(`Welcome back, ${data.user.name.split(' ')[0]}!`);
                     setTimeout(() => {
-                        const redirect = new URLSearchParams(window.location.search).get('redirect');
-                        window.location.href = redirect || 'dashboard.html';
+                        if (data.user.role === 'admin') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            const redirect = new URLSearchParams(window.location.search).get('redirect');
+                            window.location.href = redirect || 'index.html';
+                        }
                     }, 1200);
                 } else {
                     showError(data.message || 'Invalid email or password');

@@ -27,4 +27,11 @@ const protect = async (req, res, next) => {
     }
 };
 
-module.exports = { protect };
+const isAdmin = (req, res, next) => {
+    if (req.user && req.user.role === 'admin') {
+        return next();
+    }
+    return res.status(403).json({ message: 'Admin access required. You do not have permission.' });
+};
+
+module.exports = { protect, isAdmin };

@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ShoeVerse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        :root {
+            --sidebar-w: 260px;
+            --topbar-h: 64px;
+        }
+        body { background: #f1f5f9; }
+
+        /* Sidebar */
+        #sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: linear-gradient(160deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+            position: fixed;
+            top: 0; left: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            box-shadow: 4px 0 24px rgba(67,56,202,.18);
+        }
+        #main-content {
+            margin-left: var(--sidebar-w);
+            min-height: 100vh;
+        }
+        #topbar { height: var(--topbar-h); }
+
+        /* Nav button */
+        .nav-btn {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 20px; border-radius: 12px; margin: 2px 12px;
+            color: rgba(255,255,255,.7); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: all .2s ease; border: none; background: transparent;
+            width: calc(100% - 24px);
+        }
+        .nav-btn:hover  { background: rgba(255,255,255,.12); color: #fff; }
+        .active-nav     { background: rgba(255,255,255,.18) !important; color: #fff !important; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+        .nav-btn i      { width: 20px; text-align: center; }
+
+        /* Cards */
+        .stat-card {
+            background: #fff; border-radius: 20px;
+            padding: 28px; box-shadow: 0 4px 24px rgba(0,0,0,.06);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,.1); }
+
+        /* Table */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table thead th {
+            background: #f8fafc; padding: 14px 20px; text-align: left;
+            font-size: 12px; font-weight: 600; color: #64748b;
+            text-transform: uppercase; letter-spacing: .06em;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .table-row td { vertical-align: middle; }
+
+        /* Modal */
+        #product-modal { backdrop-filter: blur(4px); }
+        .modal-box {
+            background: #fff; border-radius: 24px;
+            box-shadow: 0 24px 64px rgba(0,0,0,.2);
+            max-width: 640px; width: 100%;
+            max-height: 90vh; overflow-y: auto;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 3px; }
+
+        @keyframes fadeInRight {
+            from { opacity:0; transform: translateX(30px); }
+            to   { opacity:1; transform: translateX(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity:0; transform: translateY(20px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeInUp .4s ease forwards; }
+
+        .section-card {
+            background: #fff; border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.06);
+            overflow: hidden;
+        }
+
+        input, select, textarea {
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #6366f1 !important;
+            box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<aside id="sidebar">
+    <!-- Logo -->
+    <div class="p-6 border-b border-white/10">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg">
+                <span class="text-indigo-700 font-bold text-lg">SV</span>
+            </div>
+            <div>
+                <div class="text-white font-bold text-lg leading-none">ShoeVerse</div>
+                <div class="text-white/50 text-xs mt-0.5">Admin Panel</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin info -->
+    <div class="px-5 py-4 border-b border-white/10">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-indigo-400 flex items-center justify-center text-white font-bold text-sm" id="admin-avatar">A</div>
+            <div>
+                <div class="text-white text-sm font-semibold" id="admin-name">Admin</div>
+                <div class="text-white/50 text-xs">Super Admin</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 py-4 space-y-1">
+        <button class="nav-btn active-nav" data-section="section-overview" onclick="showSection('section-overview')">
+            <i class="fas fa-chart-pie"></i> Overview
+        </button>
+        <button class="nav-btn" data-section="section-users" onclick="showSection('section-users')">
+            <i class="fas fa-users"></i> Manage Users
+        </button>
+        <button class="nav-btn" data-section="section-products" onclick="showSection('section-products')">
+            <i class="fas fa-shoe-prints"></i> Manage Products
+        </button>
+        <button class="nav-btn" data-section="section-orders" onclick="showSection('section-orders')">
+            <i class="fas fa-shopping-bag"></i> Manage Orders
+        </button>
+    </nav>
+
+    <!-- Bottom links -->
+    <div class="p-4 border-t border-white/10 space-y-1">
+        <a href="index.html" class="nav-btn block text-left">
+            <i class="fas fa-store"></i> View Store
+        </a>
+        <button onclick="adminLogout()" class="nav-btn w-full text-left text-red-300 hover:bg-red-500/20 hover:text-red-200">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</aside>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<div id="main-content">
+
+    <!-- TOP BAR -->
+    <header id="topbar" class="bg-white/80 backdrop-blur-md border-b border-gray-200 flex items-center justify-between px-8 sticky top-0 z-50">
+        <div>
+            <h1 class="text-lg font-bold text-gray-800" id="page-title">Dashboard Overview</h1>
+            <p class="text-xs text-gray-400" id="page-subtitle">Welcome back, managing ShoeVerse</p>
+        </div>
+        <div class="flex items-center gap-4">
+            <span class="text-sm text-gray-500" id="topbar-time"></span>
+            <button onclick="adminLogout()" class="flex items-center gap-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </header>
+
+    <!-- WRAPPER -->
+    <div class="p-8">
+
+        <!-- ══ OVERVIEW ══ -->
+        <section id="section-overview" class="admin-section fade-in">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Overview</h2>
+
+            <!-- Stat Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+                <!-- Users -->
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-users text-blue-600 text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded-full">Total</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800" id="stat-users">—</div>
+                    <div class="text-gray-500 text-sm mt-1">Registered Users</div>
+                </div>
+                <!-- Products -->
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 flex items-center justify-center">
+                            <i class="fas fa-shoe-prints text-indigo-600 text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full">Listed</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800" id="stat-products">—</div>
+                    <div class="text-gray-500 text-sm mt-1">Total Products</div>
+                </div>
+                <!-- Orders -->
+                <div class="stat-card">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center">
+                            <i class="fas fa-shopping-bag text-emerald-600 text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">All Time</span>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-800" id="stat-orders">—</div>
+                    <div class="text-gray-500 text-sm mt-1">Total Orders</div>
+                </div>
+                <!-- Revenue -->
+                <div class="stat-card" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs font-semibold text-white/80 bg-white/10 px-2 py-1 rounded-full">Revenue</span>
+                    </div>
+                    <div class="text-3xl font-bold text-white" id="stat-revenue">—</div>
+                    <div class="text-white/70 text-sm mt-1">Total Revenue</div>
+                </div>
+            </div>
+
+            <!-- Quick links -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="section-card p-6 cursor-pointer hover:shadow-md transition-shadow" onclick="showSection('section-users')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-blue-600"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-700">Manage Users</div>
+                            <div class="text-sm text-gray-400">View & delete accounts</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-300 ml-auto"></i>
+                    </div>
+                </div>
+                <div class="section-card p-6 cursor-pointer hover:shadow-md transition-shadow" onclick="showSection('section-products')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-shoe-prints text-indigo-600"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-700">Manage Products</div>
+                            <div class="text-sm text-gray-400">Add, edit & delete shoes</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-300 ml-auto"></i>
+                    </div>
+                </div>
+                <div class="section-card p-6 cursor-pointer hover:shadow-md transition-shadow" onclick="showSection('section-orders')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-shopping-bag text-emerald-600"></i>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-700">Manage Orders</div>
+                            <div class="text-sm text-gray-400">Track & update orders</div>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-300 ml-auto"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ USERS ══ -->
+        <section id="section-users" class="admin-section hidden fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Manage Users</h2>
+                    <p class="text-gray-500 text-sm mt-0.5">View and delete user accounts</p>
+                </div>
+                <button onclick="loadUsers()" class="flex items-center gap-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="section-card">
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Joined</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr><td colspan="5" class="text-center py-10 text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i>Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ PRODUCTS ══ -->
+        <section id="section-products" class="admin-section hidden fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Manage Products</h2>
+                    <p class="text-gray-500 text-sm mt-0.5">Add, edit and delete shoe listings</p>
+                </div>
+                <button onclick="openProductModal()" class="flex items-center gap-2 bg-indigo-600 text-white hover:bg-indigo-700 px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-lg shadow-indigo-200">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+            </div>
+            <div class="section-card">
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Name</th>
+                                <th>Brand</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Rating</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-tbody">
+                            <tr><td colspan="7" class="text-center py-10 text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i>Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ ORDERS ══ -->
+        <section id="section-orders" class="admin-section hidden fade-in">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Manage Orders</h2>
+                    <p class="text-gray-500 text-sm mt-0.5">View and update order statuses</p>
+                </div>
+                <button onclick="loadOrders()" class="flex items-center gap-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+            <div class="section-card">
+                <div class="overflow-x-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Update Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-tbody">
+                            <tr><td colspan="7" class="text-center py-10 text-gray-400"><i class="fas fa-spinner fa-spin mr-2"></i>Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </div><!-- /WRAPPER -->
+</div><!-- /MAIN -->
+
+
+<!-- ═══════════════════════ PRODUCT MODAL ═══════════════════════ -->
+<div id="product-modal" class="hidden fixed inset-0 z-[200] bg-black/50 flex items-center justify-center p-4">
+    <div class="modal-box p-8">
+        <div class="flex items-center justify-between mb-6">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-800">Add New Product</h3>
+            <button onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 transition-colors">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <form id="product-form" onsubmit="e => e.preventDefault()" class="space-y-4">
+            <!-- Row 1: Name + Brand -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Name <span class="text-red-500">*</span></label>
+                    <input id="pf-name" type="text" placeholder="Nike Air Max 270" required
+                        class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Brand <span class="text-red-500">*</span></label>
+                    <select id="pf-brand" class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                        <option value="Nike">Nike</option>
+                        <option value="Adidas">Adidas</option>
+                        <option value="Puma">Puma</option>
+                        <option value="Reebok">Reebok</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Row 2: Price + Original Price -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Price ($) <span class="text-red-500">*</span></label>
+                    <input id="pf-price" type="number" step="0.01" min="0" placeholder="99.99" required
+                        class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Original Price ($) <span class="text-gray-400 font-normal">(optional)</span></label>
+                    <input id="pf-originalPrice" type="number" step="0.01" min="0" placeholder="129.99"
+                        class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+            </div>
+
+            <!-- Row 3: Category + Gender -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Category</label>
+                    <select id="pf-category" class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                        <option>Running</option><option>Basketball</option>
+                        <option selected>Casual</option><option>Training</option>
+                        <option>Lifestyle</option><option>Sports</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Gender</label>
+                    <select id="pf-gender" class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+                        <option>Men</option><option>Women</option>
+                        <option selected>Unisex</option><option>Kids</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Image URL -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Image URL <span class="text-red-500">*</span></label>
+                <input id="pf-image" type="url" placeholder="https://images.unsplash.com/..." required
+                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm">
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Description</label>
+                <textarea id="pf-description" rows="3" placeholder="Brief description of the shoe..."
+                    class="w-full border-2 border-gray-200 rounded-xl px-4 py-2.5 text-sm resize-none"></textarea>
+            </div>
+
+            <!-- Toggles -->
+            <div class="flex gap-6">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="pf-featured" type="checkbox" class="w-4 h-4 rounded accent-indigo-600">
+                    <span class="text-sm font-medium text-gray-700">Featured Product</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="pf-inStock" type="checkbox" checked class="w-4 h-4 rounded accent-emerald-600">
+                    <span class="text-sm font-medium text-gray-700">In Stock</span>
+                </label>
+            </div>
+        </form>
+
+        <!-- Actions -->
+        <div class="flex gap-3 mt-6 pt-6 border-t border-gray-100">
+            <button onclick="closeProductModal()"
+                class="flex-1 border-2 border-gray-200 text-gray-600 hover:bg-gray-50 py-3 rounded-xl font-semibold transition-colors">
+                Cancel
+            </button>
+            <button id="save-product-btn" onclick="saveProduct()"
+                class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-semibold transition-colors shadow-lg shadow-indigo-200">
+                Save Product
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    // Topbar clock
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('topbar-time').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 60000);
+</script>
+<script src="js/admin.js"></script>
+<script>
+    // Run admin guard first
+    if (!guardAdmin()) throw new Error('Unauthorized');
+
+    // Set admin name in sidebar
+    const _adminUser = getUser();
+    if (_adminUser) {
+        document.getElementById('admin-name').textContent   = _adminUser.name;
+        document.getElementById('admin-avatar').textContent = _adminUser.name.charAt(0).toUpperCase();
+        document.getElementById('page-subtitle').textContent = `Welcome back, ${_adminUser.name.split(' ')[0]}`;
+    }
+
+    // Load initial overview
+    loadStats();
+
+    // Close modal when clicking backdrop
+    document.getElementById('product-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeProductModal();
+    });
+</script>
+</body>
+</html>
